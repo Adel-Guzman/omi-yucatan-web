@@ -98,31 +98,42 @@
         ? PHOTOS
         : PHOTOS.filter(function (p) { return p.year === filterYear; });
 
-      list.forEach(function (p) {
+      list.forEach(function (p, idx) {
         var btn = document.createElement('button');
-        btn.className = 'tile';
+        btn.className = idx === 0 && list.length >= 3 ? 'tile featured' : 'tile';
         btn.type = 'button';
-        btn.setAttribute('aria-label', 'Ampliar fotografía');
+        btn.style.animationDelay = (idx * 45) + 'ms';
+        btn.setAttribute('aria-label', 'Ampliar fotografía ' + (idx + 1) + ' de ' + p.year);
 
         var img = document.createElement('img');
         img.loading = 'lazy';
         img.src = p.src;
-        img.alt = 'Fotografía OMI Yucatán ' + p.year;
+        img.alt = 'Fotografía Delegación OMI Yucatán ' + p.year;
         img.onerror = function () {
           btn.style.display = 'none';
         };
 
-        var badge = document.createElement('span');
-        badge.className = 'tile-badge';
-        badge.textContent = 'OMI ' + p.year;
+        var scrim = document.createElement('span');
+        scrim.className = 'tile-scrim';
 
-        var zoomHint = document.createElement('span');
-        zoomHint.className = 'tile-zoom';
-        zoomHint.textContent = 'Ampliar ↗';
+        var pill = document.createElement('span');
+        pill.className = 'tile-pill';
+        pill.textContent = 'OMI ' + p.year;
+
+        var title = document.createElement('span');
+        title.className = 'tile-title';
+        title.textContent = idx === 0 ? 'Delegación Yucatán · Destacada ' + p.year : 'Memoria ' + p.year + ' #' + (idx + 1);
+
+        var action = document.createElement('span');
+        action.className = 'tile-action';
+        action.textContent = 'Ver foto ↗';
+
+        scrim.appendChild(pill);
+        scrim.appendChild(title);
+        scrim.appendChild(action);
 
         btn.appendChild(img);
-        btn.appendChild(badge);
-        btn.appendChild(zoomHint);
+        btn.appendChild(scrim);
         btn.addEventListener('click', function () {
           openLightbox(p.src);
         });
