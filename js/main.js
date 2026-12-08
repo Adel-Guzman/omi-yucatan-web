@@ -215,55 +215,17 @@
     });
   }
 
-  // 4. Modal de Perfil en Salón de la Fama (salon-de-la-fama.html)
-  var hofModal = document.getElementById('hof-modal');
-  if (hofModal) {
-    var hofClose = document.getElementById('hof-close');
-    var hofAvatar = document.getElementById('hof-avatar');
-    var hofName = document.getElementById('hof-name');
-    var hofSchool = document.getElementById('hof-school');
-    var hofState = document.getElementById('hof-state');
-    var hofList = document.getElementById('hof-list');
+  // 4. Desplegar perfil debajo de la fila en Salón de la Fama (salon-de-la-fama.html)
+  document.querySelectorAll('.btn-profile').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var targetId = btn.getAttribute('data-target');
+      if (!targetId) return;
+      var detailRow = document.getElementById(targetId);
+      if (!detailRow) return;
 
-    function closeHofModal() {
-      hofModal.classList.remove('on');
-    }
-
-    document.querySelectorAll('.btn-profile').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var name = btn.getAttribute('data-name') || '';
-        var school = btn.getAttribute('data-school') || 'Yucatán';
-        var state = btn.getAttribute('data-state') || 'Yucatán';
-        var achievements = (btn.getAttribute('data-achievements') || '').split('|');
-
-        var parts = name.trim().split(/\s+/);
-        var initials = parts.length >= 2
-          ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-          : name.slice(0, 2).toUpperCase();
-
-        hofAvatar.textContent = initials;
-        hofName.textContent = name;
-        hofSchool.textContent = school;
-        hofState.textContent = state;
-        hofList.innerHTML = '';
-
-        achievements.forEach(function (item) {
-          if (!item.trim()) return;
-          var li = document.createElement('li');
-          li.textContent = item.trim();
-          hofList.appendChild(li);
-        });
-
-        hofModal.classList.add('on');
-      });
+      var isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+      detailRow.hidden = isExpanded;
     });
-
-    if (hofClose) hofClose.addEventListener('click', closeHofModal);
-    hofModal.addEventListener('click', function (e) {
-      if (e.target === hofModal) closeHofModal();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeHofModal();
-    });
-  }
+  });
 })();
