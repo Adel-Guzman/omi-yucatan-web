@@ -98,49 +98,26 @@
         ? PHOTOS
         : PHOTOS.filter(function (p) { return p.year === filterYear; });
 
-      list.forEach(function (p, idx) {
+      list.forEach(function (p) {
         var btn = document.createElement('button');
-        btn.className = idx === 0 && list.length >= 3 ? 'tile featured' : 'tile';
+        btn.className = 'tile';
         btn.type = 'button';
-        btn.style.animationDelay = (idx * 45) + 'ms';
-        btn.setAttribute('aria-label', 'Ampliar fotografía ' + (idx + 1) + ' de ' + p.year);
+        btn.setAttribute('aria-label', 'Ampliar fotografía');
 
         var img = document.createElement('img');
         img.loading = 'lazy';
         img.src = p.src;
-        img.alt = 'Fotografía Delegación OMI Yucatán ' + p.year;
+        img.alt = 'Fotografía OMI Yucatán ' + p.year;
         img.onerror = function () {
           btn.style.display = 'none';
         };
 
-        var scrim = document.createElement('span');
-        scrim.className = 'tile-scrim';
-
-        var pill = document.createElement('span');
-        pill.className = 'tile-pill';
-        pill.textContent = 'OMI ' + p.year;
-
-        var title = document.createElement('span');
-        title.className = 'tile-title';
-        title.textContent = idx === 0 ? 'Delegación Yucatán · Destacada ' + p.year : 'Memoria ' + p.year + ' #' + (idx + 1);
-
-        var action = document.createElement('span');
-        action.className = 'tile-action';
-        action.textContent = 'Ver foto ↗';
-
-        scrim.appendChild(pill);
-        scrim.appendChild(title);
-        scrim.appendChild(action);
-
         btn.appendChild(img);
-        btn.appendChild(scrim);
         btn.addEventListener('click', function () {
           openLightbox(p.src);
         });
         galleryEl.appendChild(btn);
       });
-    }
-
     tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         tabBtns.forEach(function (b) { b.classList.remove('active'); });
@@ -235,4 +212,25 @@
       drawMatrix();
     });
   }
+
+  // 4. Filtros del Salón de la Fama (salon-de-la-fama.html)
+  var hofBtns = document.querySelectorAll('.hof-tab-btn');
+  var hofPanels = document.querySelectorAll('.hof-panel');
+  if (hofBtns.length && hofPanels.length) {
+    hofBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-hof');
+        hofBtns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        hofPanels.forEach(function (panel) {
+          if (target === 'all' || panel.getAttribute('data-hof-group') === target) {
+            panel.style.display = '';
+          } else {
+            panel.style.display = 'none';
+          }
+        });
+      });
+    });
+  }
+
 })();
