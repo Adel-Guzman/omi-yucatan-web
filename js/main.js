@@ -131,14 +131,17 @@
     renderGallery('2026');
   }
 
-  // 3. Fondo decorativo de nodos y grafos en la portada (index.html)
+  // 3. Fondo Matrix en la portada (index.html)
   var canvas = document.getElementById('hero-graph');
   if (canvas && canvas.getContext) {
     var ctx = canvas.getContext('2d');
-    var nodes = [];
+    var phrase = "OMI·YUCATÁN·";
+    var cols = [];
+    var colWidth = 17;
+    var fontSize = 15;
     var rafId = null;
 
-    function initGraph() {
+    function initMatrix() {
       var rect = canvas.parentElement.getBoundingClientRect();
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = rect.width * dpr;
@@ -147,69 +150,68 @@
 
       var w = rect.width;
       var h = rect.height;
-      var count = Math.max(26, Math.min(60, Math.floor((w * h) / 18000)));
-      nodes = [];
+      var count = Math.ceil(w / colWidth);
+      cols = [];
       for (var i = 0; i < count; i++) {
-        nodes.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          r: Math.random() * 2 + 1.8,
-          gold: Math.random() < 0.22
+        cols.push({
+          x: i * colWidth,
+          y: Math.random() * -h,
+          speed: 1.4 + Math.random() * 1.9,
+          trail: 26 + Math.floor(Math.random() * 16),
+          isWord: i % 3 === 0,
+          offset: Math.floor(Math.random() * phrase.length)
         });
       }
     }
 
-    function drawGraph() {
+    function drawMatrix() {
       var rect = canvas.parentElement.getBoundingClientRect();
       var w = rect.width;
       var h = rect.height;
-      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(6, 20, 46, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = '700 ' + fontSize + 'px "JetBrains Mono", monospace';
 
-      var maxDist = 155;
-      for (var i = 0; i < nodes.length; i++) {
-        var a = nodes[i];
-        a.x += a.vx;
-        a.y += a.vy;
-        if (a.x < 0 || a.x > w) a.vx *= -1;
-        if (a.y < 0 || a.y > h) a.vy *= -1;
+      for (var i = 0; i < cols.length; i++) {
+        var c = cols[i];
+        var headIdx = Math.floor(c.y / fontSize);
+        for (var t = 0; t < c.trail; t++) {
+          var row = headIdx - t;
+          var py = row * fontSize;
+          if (py < -fontSize || py > h + fontSize) continue;
 
-        for (var j = i + 1; j < nodes.length; j++) {
-          var b = nodes[j];
-          var dx = a.x - b.x;
-          var dy = a.y - b.y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < maxDist) {
-            var alpha = (1 - dist / maxDist) * 0.28;
-            ctx.strokeStyle = 'rgba(60, 196, 194, ' + alpha.toFixed(3) + ')';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
+          var alpha = Math.max(0, 1 - t / c.trail);
+          var ch;
+          if (c.isWord) {
+            var idx = ((row + c.offset) % phrase.length + phrase.length) % phrase.length;
+            ch = phrase[idx];
+            ctx.fillStyle = t === 0
+              ? 'rgba(255, 245, 200, 0.98)'
+              : 'rgba(242, 183, 5, ' + (alpha * 0.85).toFixed(3) + ')';
+          } else {
+            ch = ((row + c.offset) & 1) === 0 ? '0' : '1';
+            ctx.fillStyle = t === 0
+              ? 'rgba(210, 255, 254, 0.95)'
+              : 'rgba(60, 196, 194, ' + (alpha * 0.72).toFixed(3) + ')';
           }
+          ctx.fillText(ch, c.x, py);
+        }
+
+        c.y += c.speed;
+        if ((c.y - c.trail * fontSize) > h) {
+          c.y = -Math.random() * 180;
         }
       }
 
-      for (var k = 0; k < nodes.length; k++) {
-        var n = nodes[k];
-        ctx.fillStyle = n.gold ? 'rgba(242, 183, 5, 0.55)' : 'rgba(60, 196, 194, 0.55)';
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      rafId = window.requestAnimationFrame(drawGraph);
+      rafId = window.requestAnimationFrame(drawMatrix);
     }
 
-    initGraph();
-    drawGraph();
+    initMatrix();
+    drawMatrix();
     window.addEventListener('resize', function () {
       if (rafId) window.cancelAnimationFrame(rafId);
-      initGraph();
-      drawGraph();
+      initMatrix();
+      drawMatrix();
     });
   }
-
 })();
