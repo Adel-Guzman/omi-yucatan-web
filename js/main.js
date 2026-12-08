@@ -118,6 +118,8 @@
         });
         galleryEl.appendChild(btn);
       });
+    }
+
     tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         tabBtns.forEach(function (b) { b.classList.remove('active'); });
@@ -223,14 +225,9 @@
         hofBtns.forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
         hofPanels.forEach(function (panel) {
-          if (target === 'all' || panel.getAttribute('data-hof-group') === target) {
-            panel.style.display = '';
-          } else {
-            panel.style.display = 'none';
-          }
+          panel.style.display = (target === 'all' || panel.getAttribute('data-hof-group') === target) ? '' : 'none';
         });
       });
     });
   }
-
 })();
