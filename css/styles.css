@@ -77,9 +77,9 @@ nav .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   padding: 8px 20px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .brand {
@@ -109,7 +109,7 @@ nav .wrap {
 
 .nav-links {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   overflow-x: auto;
   align-items: center;
 }
@@ -118,11 +118,17 @@ nav .wrap {
   white-space: nowrap;
   text-decoration: none;
   color: #e4ebf5;
-  padding: 6px 13px;
+  padding: 6px 10px;
   border-radius: 99px;
   font-weight: 500;
-  font-size: 15px;
+  font-size: 14px;
   transition: background 0.15s, color 0.15s;
+}
+
+@media (max-width: 860px) {
+  nav .wrap {
+    flex-wrap: wrap;
+  }
 }
 
 .nav-links a:hover,
@@ -852,15 +858,57 @@ footer p {
 }
 .hero .wrap { z-index: 3; }
 
-.hof-tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+/* Galería dinámica sin texto ni etiquetas inferiores */
+.gallery {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
 }
 
-.hof-block {
-  margin-top: 28px;
+.tile {
+  position: relative;
+  aspect-ratio: 4/3;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0;
+  width: 100%;
+  cursor: zoom-in;
+  display: block;
+  box-shadow: 0 8px 22px rgba(10, 20, 36, 0.12);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  animation: tileFadeIn 0.36s ease both;
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+
+.tile:hover {
+  transform: translateY(-6px) scale(1.02);
+  border-color: var(--gold);
+  box-shadow: 0 18px 34px rgba(6, 20, 46, 0.25);
+}
+
+.tile:hover img {
+  transform: scale(1.08);
+  filter: brightness(1.04) saturate(1.08);
+}
+
+@keyframes tileFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Sección de Listas oficiales sin marco ni color */
@@ -907,4 +955,148 @@ footer p {
 
 .res-details .people {
   margin-top: 10px;
+}
+
+/* Salón de la Fama: Tabla de Ranking y Modal de Perfil */
+.btn-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--teal);
+  background: transparent;
+  color: var(--teal);
+  font: 600 13.5px "Figtree", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-profile:hover {
+  background: var(--teal);
+  color: #fff;
+}
+
+.rank-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: 800 14px "Bricolage Grotesque", sans-serif;
+  color: var(--ink);
+}
+
+.rank-badge.top1 {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #12233f;
+}
+
+.rank-badge.top2 {
+  background: var(--plata);
+  border-color: var(--plata);
+  color: #fff;
+}
+
+.rank-badge.top3 {
+  background: var(--bronce);
+  border-color: var(--bronce);
+  color: #fff;
+}
+
+.hof-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(6, 16, 36, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.hof-modal.on {
+  display: flex;
+}
+
+.hof-dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 540px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  position: relative;
+}
+
+.hof-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hof-close:hover {
+  background: var(--navy);
+  color: #fff;
+}
+
+.hof-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 36px;
+  margin-bottom: 16px;
+}
+
+.hof-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  color: var(--gold);
+  font: 800 19px "Bricolage Grotesque", sans-serif;
+}
+
+.hof-meta {
+  font-size: 14.5px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.hof-achievements {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hof-achievements li {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 15px;
 }
