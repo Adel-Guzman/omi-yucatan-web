@@ -112,7 +112,17 @@
           btn.style.display = 'none';
         };
 
+        var badge = document.createElement('span');
+        badge.className = 'tile-badge';
+        badge.textContent = 'OMI ' + p.year;
+
+        var zoomHint = document.createElement('span');
+        zoomHint.className = 'tile-zoom';
+        zoomHint.textContent = 'Ampliar ↗';
+
         btn.appendChild(img);
+        btn.appendChild(badge);
+        btn.appendChild(zoomHint);
         btn.addEventListener('click', function () {
           openLightbox(p.src);
         });
