@@ -69,7 +69,7 @@
 
     var currentList = [];
     var currentIndex = 0;
-    var currentYear = '2026';
+    var currentYear = 'all';
     var currentView = 'bento';
 
     var stageEl = document.getElementById('gallery-stage');
@@ -232,7 +232,7 @@
       });
     });
 
-    renderGallery('2026');
+    renderGallery('all');
   }
 
   // 3. Fondo Matrix en la portada (index.html)
@@ -332,4 +332,88 @@
       detailRow.hidden = isExpanded;
     });
   });
+
+  // 5. Fondo animado de nodos y grafos en movimiento en la Galería (galeria.html)
+  var gCanvas = document.getElementById('gallery-graph');
+  if (gCanvas && gCanvas.getContext) {
+    var gCtx = gCanvas.getContext('2d');
+    var nodes = [];
+    var gRaf = null;
+
+    function initGalleryGraph() {
+      var rect = gCanvas.parentElement.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      gCanvas.width = rect.width * dpr;
+      gCanvas.height = rect.height * dpr;
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var w = rect.width;
+      var h = rect.height;
+      var count = Math.max(24, Math.min(54, Math.floor((w * h) / 22000)));
+      nodes = [];
+      for (var i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.75,
+          vy: (Math.random() - 0.5) * 0.75,
+          r: 2.2 + Math.random() * 2.2,
+          gold: i % 4 === 0
+        });
+      }
+    }
+
+    function drawGalleryGraph() {
+      var rect = gCanvas.parentElement.getBoundingClientRect();
+      var w = rect.width;
+      var h = rect.height;
+      gCtx.clearRect(0, 0, w, h);
+
+      var maxDist = 155;
+      for (var i = 0; i < nodes.length; i++) {
+        var a = nodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > w) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+
+        for (var j = i + 1; j < nodes.length; j++) {
+          var b = nodes[j];
+          var dx = a.x - b.x;
+          var dy = a.y - b.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < maxDist) {
+            var alpha = (1 - dist / maxDist) * 0.34;
+            gCtx.strokeStyle = (a.gold || b.gold)
+              ? 'rgba(242, 183, 5, ' + alpha.toFixed(3) + ')'
+              : 'rgba(60, 196, 194, ' + alpha.toFixed(3) + ')';
+            gCtx.lineWidth = 1.1;
+            gCtx.beginPath();
+            gCtx.moveTo(a.x, a.y);
+            gCtx.lineTo(b.x, b.y);
+            gCtx.stroke();
+          }
+        }
+      }
+
+      for (var k = 0; k < nodes.length; k++) {
+        var n = nodes[k];
+        gCtx.fillStyle = n.gold ? 'rgba(242, 183, 5, 0.85)' : 'rgba(60, 196, 194, 0.85)';
+        gCtx.beginPath();
+        gCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
+      gRaf = window.requestAnimationFrame(drawGalleryGraph);
+    }
+
+    initGalleryGraph();
+    drawGalleryGraph();
+    window.addEventListener('resize', function () {
+      if (gRaf) window.cancelAnimationFrame(gRaf);
+      initGalleryGraph();
+      drawGalleryGraph();
+    });
+  }
+
 })();
