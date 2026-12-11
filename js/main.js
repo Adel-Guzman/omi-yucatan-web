@@ -49,7 +49,7 @@
     }
   } catch (e) {}
 
-  // 2. Galería limpia sin títulos (en galeria.html)
+  // 2. Galería visual dinámica: Mosaico Bento + Carrusel Panorámico + Lightbox con navegación
   var galleryEl = document.getElementById('gallery');
   if (galleryEl) {
     var PHOTOS = [
@@ -67,13 +67,45 @@
       { src: 'Galeria/2025/Imagen7.jpg', year: '2025' }
     ];
 
+    var currentList = [];
+    var currentIndex = 0;
+    var currentYear = '2026';
+    var currentView = 'bento';
+
+    var stageEl = document.getElementById('gallery-stage');
+    var stageImg = document.getElementById('stage-img');
+    var stageThumbs = document.getElementById('stage-thumbs');
+    var stagePrev = document.getElementById('stage-prev');
+    var stageNext = document.getElementById('stage-next');
+
     var lb = document.getElementById('lb');
     var lbi = document.getElementById('lbi');
     var lbx = document.getElementById('lbx');
-    var tabBtns = document.querySelectorAll('.tab-btn');
+    var lbPrev = document.getElementById('lb-prev');
+    var lbNext = document.getElementById('lb-next');
 
-    function openLightbox(src) {
-      lbi.src = src;
+    var tabBtns = document.querySelectorAll('.tab-btn');
+    var viewBtns = document.querySelectorAll('.view-btn');
+
+    function setStageIndex(idx) {
+      if (!currentList.length || !stageImg) return;
+      currentIndex = (idx + currentList.length) % currentList.length;
+      stageImg.style.opacity = '0.35';
+      stageImg.src = currentList[currentIndex].src;
+      stageImg.onload = function () {
+        stageImg.style.opacity = '1';
+      };
+      if (stageThumbs) {
+        stageThumbs.querySelectorAll('.stage-thumb').forEach(function (t, i) {
+          t.classList.toggle('active', i === currentIndex);
+        });
+      }
+    }
+
+    function openLightbox(idx) {
+      if (!currentList.length) return;
+      currentIndex = (idx + currentList.length) % currentList.length;
+      lbi.src = currentList[currentIndex].src;
       lb.classList.add('on');
     }
 
@@ -82,26 +114,65 @@
       lbi.src = '';
     }
 
+    function stepLightbox(delta) {
+      if (!lb || !lb.classList.contains('on') || !currentList.length) return;
+      currentIndex = (currentIndex + delta + currentList.length) % currentList.length;
+      lbi.src = currentList[currentIndex].src;
+      setStageIndex(currentIndex);
+    }
+
     if (lb) {
       lb.addEventListener('click', function (e) {
-        if (e.target !== lbi) closeLightbox();
+        if (e.target === lb) closeLightbox();
       });
     }
     if (lbx) lbx.addEventListener('click', closeLightbox);
+    if (lbPrev) lbPrev.addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(-1); });
+    if (lbNext) lbNext.addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(1); });
+
+    if (stagePrev) stagePrev.addEventListener('click', function () { setStageIndex(currentIndex - 1); });
+    if (stageNext) stageNext.addEventListener('click', function () { setStageIndex(currentIndex + 1); });
+    if (stageImg) stageImg.addEventListener('click', function () { openLightbox(currentIndex); });
+
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeLightbox();
+      if (lb && lb.classList.contains('on')) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+        if (e.key === 'ArrowRight') stepLightbox(1);
+      } else if (currentView === 'carousel' && stageEl && !stageEl.hidden) {
+        if (e.key === 'ArrowLeft') setStageIndex(currentIndex - 1);
+        if (e.key === 'ArrowRight') setStageIndex(currentIndex + 1);
+      }
     });
 
+    function applyViewMode() {
+      if (!stageEl) return;
+      if (currentView === 'carousel') {
+        galleryEl.style.display = 'none';
+        stageEl.hidden = false;
+        setStageIndex(currentIndex);
+      } else {
+        stageEl.hidden = true;
+        galleryEl.style.display = '';
+      }
+    }
+
     function renderGallery(filterYear) {
+      currentYear = filterYear;
+      currentIndex = 0;
       galleryEl.innerHTML = '';
-      var list = filterYear === 'all'
-        ? PHOTOS
+      if (stageThumbs) stageThumbs.innerHTML = '';
+
+      currentList = filterYear === 'all'
+        ? PHOTOS.slice()
         : PHOTOS.filter(function (p) { return p.year === filterYear; });
 
-      list.forEach(function (p) {
+      currentList.forEach(function (p, idx) {
+        // Mosaico Bento card (sin texto encima)
         var btn = document.createElement('button');
         btn.className = 'tile';
         btn.type = 'button';
+        btn.style.animationDelay = (idx * 55) + 'ms';
         btn.setAttribute('aria-label', 'Ampliar fotografía');
 
         var img = document.createElement('img');
@@ -114,10 +185,34 @@
 
         btn.appendChild(img);
         btn.addEventListener('click', function () {
-          openLightbox(p.src);
+          openLightbox(idx);
         });
         galleryEl.appendChild(btn);
+
+        // Miniatura para vista carrusel
+        if (stageThumbs) {
+          var th = document.createElement('button');
+          th.className = 'stage-thumb' + (idx === 0 ? ' active' : '');
+          th.type = 'button';
+          th.setAttribute('aria-label', 'Ver fotografía ' + (idx + 1));
+
+          var thImg = document.createElement('img');
+          thImg.loading = 'lazy';
+          thImg.src = p.src;
+          thImg.alt = '';
+          thImg.onerror = function () {
+            th.style.display = 'none';
+          };
+
+          th.appendChild(thImg);
+          th.addEventListener('click', function () {
+            setStageIndex(idx);
+          });
+          stageThumbs.appendChild(th);
+        }
       });
+
+      applyViewMode();
     }
 
     tabBtns.forEach(function (btn) {
@@ -125,6 +220,15 @@
         tabBtns.forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
         renderGallery(btn.getAttribute('data-year'));
+      });
+    });
+
+    viewBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        viewBtns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentView = btn.getAttribute('data-view');
+        applyViewMode();
       });
     });
 
