@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Croquis Interactivo — OMI Yucatán</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --ink: #122645;
+      --muted: #4b5d73;
+      --border: #d8e0ea;
+      --accent: #0f5c3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 16px 24px;
+    }
+    header h1 { margin: 0 0 4px; font-size: 1.25rem; }
+    header p { margin: 0; font-size: 1.04rem; opacity: 0.92; }
+    .layout {
+      max-width: 1220px;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+    @media (min-width: 921px) { body { zoom: 0.67; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(18, 38, 69, 0.05);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.12rem; }
+    .legend-list {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      font-size: 0.98rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 16px; height: 16px; border-radius: 4px; flex: 0 0 16px; }
+    .detail-box { border-top: 1px solid var(--border); padding-top: 14px; }
+    .detail-title { font-weight: 700; font-size: 1.24rem; margin: 0 0 6px; }
+    .detail-badge {
+      display: inline-block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e9f5ee;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .detail-desc { margin: 0; font-size: 1.04rem; line-height: 1.45; color: var(--muted); }
+    .map-wrap { overflow-x: auto; background: #fff; }
+    svg { width: 100%; height: auto; min-width: 650px; display: block; }
+    .zone { cursor: pointer; transition: opacity 0.15s ease, filter 0.15s ease; }
+    .zone:hover { opacity: 0.88; filter: brightness(1.06); }
+    .zone.selected > rect,
+    .zone.selected > polygon {
+      stroke: #122645;
+      stroke-width: 3;
+    }
+    .zone-label {
+      pointer-events: none;
+      font-weight: 700;
+      fill: #ffffff;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .dark-text { fill: #122645; }
+    .bldg-title {
+      font-weight: 800;
+      fill: #c79a2b;
+      letter-spacing: 0.4px;
+    }
+    .note { margin-top: 12px; font-size: 0.95rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Croquis Interactivo — OMI Yucatán</h1>
+    <p>Haz clic en cualquier salón, edificio, acceso o servicio para consultar su asignación.</p>
+  </header>
+
+  <main class="layout">
+    <aside class="card">
+      <h2>Simbología</h2>
+      <ul class="legend-list">
+        <li class="legend-item"><span class="swatch" style="background:#2ca02c"></span><span>Aplicación del examen</span></li>
+        <li class="legend-item"><span class="swatch" style="background:#741be0"></span><span>Aplicadores</span></li>
+        <li class="legend-item"><span class="swatch" style="background:#e6265c"></span><span>Acompañantes</span></li>
+        <li class="legend-item"><span class="swatch" style="background:#f59b14"></span><span>Escaleras</span></li>
+        <li class="legend-item"><span class="swatch" style="background:#1c75bc"></span><span>Baños</span></li>
+      </ul>
+
+      <div class="detail-box" id="detail-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+          <div class="detail-badge" id="detail-category" style="margin-bottom: 0;">Aplicación del examen</div>
+          <button type="button" id="btn-show-all" style="border: 1px solid #0f5c3a; background: #fff; color: #0f5c3a; font-size: 0.86rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; cursor: pointer;">Ver toda la lista</button>
+        </div>
+        <h3 class="detail-title" id="detail-title">Distribución de salones</h3>
+        <div class="detail-desc" id="detail-desc"></div>
+      </div>
+      <p class="note">Más información en omiyuc.org o al correo omiyuc2025@gmail.com.</p>
+    </aside>
+
+    <section class="card map-wrap">
+      <svg id="croquis-svg" viewBox="30 0 720 1265" style="max-width:520px;min-width:460px;margin:0 auto" role="img" aria-label="Croquis interactivo de la sede OMI Yucatán">
+        <defs>
+          <!-- Ícono baños blanco -->
+          <g id="icon-wc">
+            <circle cx="-8" cy="-10" r="3.2" fill="#fff" />
+            <rect x="-11.5" y="-5.5" width="7" height="10" rx="1.5" fill="#fff" />
+            <rect x="-10.5" y="4.5" width="2.2" height="7.5" fill="#fff" />
+            <rect x="-7.7" y="4.5" width="2.2" height="7.5" fill="#fff" />
+            <line x1="0" y1="-13" x2="0" y2="13" stroke="#fff" stroke-width="1.6" />
+            <circle cx="8" cy="-10" r="3.2" fill="#fff" />
+            <polygon points="8,-6 3.5,5 12.5,5" fill="#fff" />
+            <rect x="5.6" y="5" width="2" height="7" fill="#fff" />
+            <rect x="8.4" y="5" width="2" height="7" fill="#fff" />
+          </g>
+          <!-- Ícono escaleras negro -->
+          <g id="icon-stairs">
+            <polyline points="-13,11 -6,11 -6,5 1,5 1,-1 8,-1 8,-7 14,-7" fill="none" stroke="#122645" stroke-width="3.2" stroke-linejoin="miter" />
+            <circle cx="-7" cy="-9" r="3" fill="#122645" />
+            <path d="M -8 -5 L -5 2 L -1 1 M -7 -2 L -11 3 M -6 2 L -10 8 M -4 2 L -2 7" fill="none" stroke="#122645" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+        </defs>
+<g fill="#d0d2d7"><rect x="388" y="166" width="17" height="310"/><rect x="348" y="350" width="42" height="30"/><rect x="220" y="376" width="33" height="382"/><polygon points="220,712 320,712 320,758 220,758"/></g>
+<rect x="375" y="376" width="30" height="110" fill="#d0d2d7"/>
+<polygon points="376,628 405,633 287,758 253,758 253,712 312,712" fill="#d0d2d7"/>
+<!-- patio derecho -->
+<g transform="translate(340,370) scale(0.33333)" fill="#d0d2d7">
+<path d="M870 20H997V968H415L245 1145V1165H115L465 793L370 700L190 795L0 995V885L110 775L330 640L420 615L500 690L570 745L685 877H955V593H797V742H578L540 705V597L385 628V518L540 503V355H797V508H955V196H190V183H963V65H870Z"/>
+<path d="M403 196H423L553 357H533ZM937 196H962L803 366L783 357Z"/>
+<path d="M430 614L540 601V700L592 742L569 746L500 690Z"/>
+<path fill="#fff" d="M420 615L538 597V727ZM495 900L540 857L590 900Z"/>
+</g>
+<circle cx="394" cy="555" r="85" fill="#d0d2d7"/><circle cx="394" cy="555" r="77" fill="#e7e7ea"/>
+<text x="529" y="34" font-size="31" font-weight="800" fill="#b98d2e" text-anchor="middle" dominant-baseline="central">EDIFICIO H</text>
+<g class="zone" data-key="H5"><rect x="406" y="59" width="66" height="59" fill="#a3acc2" stroke="#fff" stroke-width="2"/><circle cx="424" cy="72" r="6" fill="#fff"/><circle cx="439" cy="70" r="7" fill="#fff"/><circle cx="454" cy="72" r="6" fill="#fff"/><path d="M415 89Q415 78 439 78T463 89Z" fill="#fff"/><text x="438" y="104" class="zone-label" font-size="18">H5</text></g>
+<g class="zone" data-key="H6"><rect x="472" y="59" width="65" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="504.5" y="88.5" class="zone-label" font-size="24">H6</text></g>
+<g class="zone" data-key="H7"><rect x="537" y="59" width="63" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="568.5" y="88.5" class="zone-label" font-size="24">H7</text></g>
+<g class="zone" data-key="H8"><rect x="600" y="59" width="62" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="631.0" y="88.5" class="zone-label" font-size="24">H8</text></g>
+<g class="zone" data-key="banos_h"><rect x="406" y="119" width="46" height="61" fill="#2f7ec2" stroke="#fff" stroke-width="2"/><use href="#icon-wc" transform="translate(429,150) rotate(0) scale(1.25)"/></g>
+<g class="zone" data-key="H1"><rect x="453" y="119" width="55" height="61" fill="#d6305c" stroke="#fff" stroke-width="2"/><text x="480.5" y="149.5" class="zone-label" font-size="24">H1</text></g>
+<g class="zone" data-key="H2"><rect x="508" y="119" width="54" height="61" fill="#d6305c" stroke="#fff" stroke-width="2"/><text x="535.0" y="149.5" class="zone-label" font-size="24">H2</text></g>
+<g class="zone" data-key="H3"><rect x="562" y="119" width="51" height="61" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="587.5" y="149.5" class="zone-label" font-size="24">H3</text></g>
+<g class="zone" data-key="H4"><rect x="613" y="119" width="49" height="61" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="637.5" y="149.5" class="zone-label" font-size="24">H4</text></g>
+<g class="zone" data-key="escaleras_h"><rect x="405" y="182" width="46" height="46" fill="#f2a03a" stroke="#fff" stroke-width="2"/><use href="#icon-stairs" transform="translate(428,205) scale(1.4)"/></g>
+<text x="219" y="233" font-size="31" font-weight="800" fill="#b98d2e" text-anchor="middle" dominant-baseline="central">EDIFICIO C</text>
+<g class="zone" data-key="C6"><rect x="82" y="255" width="51" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="107.5" y="284.5" class="zone-label" font-size="24">C6</text></g>
+<g class="zone" data-key="C7"><rect x="133" y="255" width="52" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="159.0" y="284.5" class="zone-label" font-size="24">C7</text></g>
+<g class="zone" data-key="C8"><rect x="185" y="255" width="54" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="212.0" y="284.5" class="zone-label" font-size="24">C8</text></g>
+<g class="zone" data-key="C9"><rect x="239" y="255" width="54" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="266.0" y="284.5" class="zone-label" font-size="24">C9</text></g>
+<g class="zone" data-key="C10"><rect x="293" y="255" width="56" height="59" fill="#14294a" stroke="#fff" stroke-width="2"/><text x="321.0" y="284.5" class="zone-label" font-size="24">C10</text></g>
+<g class="zone" data-key="C1"><rect x="82" y="314" width="45" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="104.5" y="345.5" class="zone-label" font-size="24">C1</text></g>
+<g class="zone" data-key="C2"><rect x="127" y="314" width="46" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="150.0" y="345.5" class="zone-label" font-size="24">C2</text></g>
+<g class="zone" data-key="C3"><rect x="173" y="314" width="43" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="194.5" y="345.5" class="zone-label" font-size="24">C3</text></g>
+<g class="zone" data-key="C4"><rect x="216" y="314" width="43" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="237.5" y="345.5" class="zone-label" font-size="24">C4</text></g>
+<g class="zone" data-key="C5"><rect x="259" y="314" width="41" height="63" fill="#7b2fc4" stroke="#fff" stroke-width="2"/><text x="279.5" y="345.5" class="zone-label" font-size="24">C5</text></g>
+<g class="zone" data-key="banos_c"><rect x="300" y="314" width="49" height="63" fill="#2f7ec2" stroke="#fff" stroke-width="2"/><use href="#icon-wc" transform="translate(324,345) rotate(0) scale(1.25)"/></g>
+<g class="zone" data-key="escaleras_c"><rect x="330" y="378" width="46" height="52" fill="#f2a03a" stroke="#fff" stroke-width="2"/><use href="#icon-stairs" transform="translate(353,401) scale(1.4)"/></g>
+<text x="528" y="233" font-size="31" font-weight="800" fill="#b98d2e" text-anchor="middle" dominant-baseline="central">EDIFICIO D</text>
+<g class="zone" data-key="edificio_d_pa"><rect x="408" y="254" width="257" height="60" fill="#a3acc2" stroke="#fff" stroke-width="2"/></g>
+<g class="zone" data-key="banos_d"><rect x="408" y="314" width="46" height="63" fill="#2f7ec2" stroke="#fff" stroke-width="2"/><use href="#icon-wc" transform="translate(431,345) rotate(0) scale(1.25)"/></g>
+<g class="zone" data-key="D1"><rect x="454" y="314" width="52" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="480.0" y="345.5" class="zone-label" font-size="24">D1</text></g>
+<g class="zone" data-key="D2"><rect x="506" y="314" width="56" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="534.0" y="345.5" class="zone-label" font-size="24">D2</text></g>
+<g class="zone" data-key="D3"><rect x="562" y="314" width="52" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="588.0" y="345.5" class="zone-label" font-size="24">D3</text></g>
+<g class="zone" data-key="D4"><rect x="614" y="314" width="51" height="63" fill="#4a9a42" stroke="#fff" stroke-width="2"/><text x="639.5" y="345.5" class="zone-label" font-size="24">D4</text></g>
+<text x="668" y="94" font-size="19" font-weight="800" fill="#14294a" text-anchor="start" dominant-baseline="central"><tspan fill="#b98d2e">←</tspan>PA</text>
+<text x="668" y="148" font-size="19" font-weight="800" fill="#14294a" text-anchor="start" dominant-baseline="central"><tspan fill="#b98d2e">←</tspan>PB</text>
+<text x="668" y="292" font-size="19" font-weight="800" fill="#14294a" text-anchor="start" dominant-baseline="central"><tspan fill="#b98d2e">←</tspan>PA</text>
+<text x="668" y="346" font-size="19" font-weight="800" fill="#14294a" text-anchor="start" dominant-baseline="central"><tspan fill="#b98d2e">←</tspan>PB</text>
+<text x="78" y="285" font-size="19" font-weight="800" fill="#14294a" text-anchor="end" dominant-baseline="central">PA<tspan fill="#b98d2e">→</tspan></text>
+<text x="78" y="345" font-size="19" font-weight="800" fill="#14294a" text-anchor="end" dominant-baseline="central">PB<tspan fill="#b98d2e">→</tspan></text>
+<text x="76" y="550" font-size="31" font-weight="800" fill="#b98d2e" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 76 550)">EDIFICIO E</text>
+<g class="zone" data-key="edificio_e"><rect x="103" y="459" width="117" height="211" fill="#a3acc2" stroke="#fff" stroke-width="2"/></g>
+<g class="zone" data-key="cafeteria"><polygon points="253,430 376,430 376,481 355,490 342,499 253,461" fill="#a3acc2" stroke="#fff" stroke-width="2"/><text x="314" y="452" class="zone-label dark-text" font-size="19">CAFETERÍA</text></g>
+<g class="zone" data-key="F3"><polygon points="253,461 342,499 320,535 253,529" fill="#a3acc2" stroke="#fff" stroke-width="2"/><text x="284" y="509" class="zone-label" font-size="24">F3</text></g>
+<g class="zone" data-key="F2"><polygon points="253,529 320,535 318,560 323,587 253,629" fill="#a3acc2" stroke="#fff" stroke-width="2"/><text x="281" y="566" class="zone-label" font-size="24">F2</text></g>
+<g class="zone" data-key="F1"><polygon points="253,629 323,587 335,605 347,617 255,712" fill="#a3acc2" stroke="#fff" stroke-width="2"/><text x="284" y="636" class="zone-label" font-size="24">F1</text></g>
+<g class="zone" data-key="banos_f"><polygon points="255,712 347,617 376,631 376,642 312,712" fill="#2f7ec2" stroke="#fff" stroke-width="2"/><use href="#icon-wc" transform="translate(331,657) rotate(-42) scale(1.25)"/></g>
+<text x="73" y="864" font-size="31" font-weight="800" fill="#b98d2e" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 73 864)">EDIFICIO A</text>
+<g class="zone" data-key="area_admin"><rect x="102" y="757" width="90" height="195" fill="#a3acc2" stroke="#fff" stroke-width="2"/><text x="129" y="860" font-size="19" font-weight="800" fill="#14294a" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 129 860)">ÁREA</text>
+<text x="155" y="860" font-size="19" font-weight="800" fill="#14294a" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 155 860)">ADMINISTRATIVA</text>
+</g>
+<g class="zone" data-key="edificio_a_central"><rect x="193" y="757" width="234" height="195" fill="#a3acc2" stroke="#fff" stroke-width="2"/></g>
+<g class="zone" data-key="computo"><rect x="427" y="757" width="154" height="195" fill="#a3acc2" stroke="#fff" stroke-width="2"/><g fill="none" stroke="#14294a" stroke-width="4"><rect x="465" y="799" width="77" height="46" rx="3"/><path d="M503 845V853M488 854H519"/></g><rect x="468" y="857" width="73" height="27" rx="3" fill="#14294a"/><path d="M473 863H537M473 870H537M473 877H537" stroke="#fff" stroke-width="3" stroke-dasharray="5 3"/><text x="504" y="909" class="zone-label dark-text" font-size="21">C.CÓMPUTO</text></g>
+<text x="504" y="973" font-size="31" font-weight="800" fill="#b98d2e" text-anchor="middle" dominant-baseline="central">EDIFICIO B</text>
+<path fill="#d0d2d7" d="M284 958H388L438 1007L375 1009Q352 1012 348 1030H284Z"/>
+<g class="zone" data-key="acceso_periferico"><rect x="109" y="1118" width="235" height="127" fill="#b23033"/><text x="227" y="1142" class="zone-label" font-size="21">ACCESO AL</text><text x="227" y="1182" class="zone-label" font-size="21">ESTACIONAMIENTO</text><text x="227" y="1222" class="zone-label" font-size="21">POR PERIFÉRICO</text></g>
+<path d="M336 1113V998" stroke="#14294a" stroke-width="15"/><polygon points="336,977 312,1004 360,1004" fill="#14294a"/>
+<g class="zone" data-key="salida_a"><path d="M374 1012V1176" fill="none" stroke="#e03182" stroke-width="15"/><polygon points="352,1173 396,1173 374,1196" fill="#e03182"/><text x="404" y="1221" font-size="24" font-weight="800" fill="#e03182" text-anchor="middle" dominant-baseline="central">SALIDA A</text>
+</g>
+<g class="zone" data-key="salida_b"><path d="M393 1020C570 1020 672 1070 673 1176" fill="none" stroke="#e03182" stroke-width="15"/><polygon points="648,1173 697,1173 673,1196" fill="#e03182"/><text x="659" y="1221" font-size="24" font-weight="800" fill="#e03182" text-anchor="middle" dominant-baseline="central">SALIDA B</text>
+</g>
+      </svg>
+    </section>
+  </main>
+
+  <script>
+    const ZONES = {
+      C1: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C1", desc: "Asignado a 2do de preparatoria." },
+      C2: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C2", desc: "Asignado a 1ro de preparatoria." },
+      C3: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C3", desc: "Asignado a 5to de primaria — Grupo 1." },
+      C4: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C4", desc: "Asignado a 3ro de secundaria." },
+      C5: { cat: "Aplicadores — Edificio C (PB)", title: "Salón C5", desc: "Área designada para aplicadores." },
+      C6: { cat: "Edificio C (PA)", title: "Salón C6", desc: "Salón en Planta Alta del Edificio C." },
+      C7: { cat: "Edificio C (PA)", title: "Salón C7", desc: "Salón en Planta Alta del Edificio C." },
+      C8: { cat: "Edificio C (PA)", title: "Salón C8", desc: "Salón en Planta Alta del Edificio C." },
+      C9: { cat: "Edificio C (PA)", title: "Salón C9", desc: "Salón en Planta Alta del Edificio C." },
+      C10: { cat: "Edificio C (PA)", title: "Salón C10", desc: "Salón en Planta Alta del Edificio C." },
+      D1: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D1", desc: "Asignado a 5to de primaria — Grupo 2." },
+      D2: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D2", desc: "Asignado a 6to de primaria." },
+      D3: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D3", desc: "Asignado a 1ro de secundaria." },
+      D4: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D4", desc: "Asignado a 2do de secundaria." },
+      edificio_d_pa: { cat: "Edificio D (PA)", title: "Edificio D — Planta Alta", desc: "Planta alta del Edificio D." },
+      H1: { cat: "Acompañantes — Edificio H (PB)", title: "Salón H1", desc: "Área designada para acompañantes." },
+      H2: { cat: "Acompañantes — Edificio H (PB)", title: "Salón H2", desc: "Área designada para acompañantes." },
+      H3: { cat: "Edificio H (PB)", title: "Salón H3", desc: "Salón en Planta Baja del Edificio H." },
+      H4: { cat: "Edificio H (PB)", title: "Salón H4", desc: "Salón en Planta Baja del Edificio H." },
+      H5: { cat: "Edificio H (PA)", title: "Salón H5", desc: "Salón en Planta Alta del Edificio H." },
+      H6: { cat: "Edificio H (PA)", title: "Salón H6", desc: "Salón en Planta Alta del Edificio H." },
+      H7: { cat: "Edificio H (PA)", title: "Salón H7", desc: "Salón en Planta Alta del Edificio H." },
+      H8: { cat: "Edificio H (PA)", title: "Salón H8", desc: "Salón en Planta Alta del Edificio H." },
+      edificio_e: { cat: "Edificio E", title: "Edificio E", desc: "Edificio E del croquis." },
+      cafeteria: { cat: "Servicios", title: "Cafetería", desc: "Zona de cafetería." },
+      F1: { cat: "Área F", title: "Zona F1", desc: "Espacio F1 del croquis." },
+      F2: { cat: "Área F", title: "Zona F2", desc: "Espacio F2 del croquis." },
+      F3: { cat: "Área F", title: "Zona F3", desc: "Espacio F3 del croquis." },
+      area_admin: { cat: "Edificio A", title: "Área Administrativa", desc: "Área administrativa en el Edificio A." },
+      edificio_a_central: { cat: "Edificio A", title: "Edificio A", desc: "Edificio A del croquis." },
+      computo: { cat: "Edificio B", title: "C. Cómputo", desc: "Centro de cómputo en el Edificio B." },
+      acceso_periferico: { cat: "Acceso vehicular", title: "Acceso al estacionamiento por Periférico", desc: "Entrada vehicular hacia el estacionamiento desde Periférico." },
+      salida_a: { cat: "Salida", title: "Salida A", desc: "Ruta de salida A." },
+      salida_b: { cat: "Salida", title: "Salida B", desc: "Ruta de salida B." },
+      banos_h: { cat: "Baños", title: "Baños — Edificio H (PB)", desc: "Servicios sanitarios en Planta Baja del Edificio H." },
+      banos_c: { cat: "Baños", title: "Baños — Edificio C (PB)", desc: "Servicios sanitarios en Planta Baja del Edificio C." },
+      banos_d: { cat: "Baños", title: "Baños — Edificio D (PB)", desc: "Servicios sanitarios en Planta Baja del Edificio D." },
+      banos_f: { cat: "Baños", title: "Baños — Zona F", desc: "Servicios sanitarios junto a F1." },
+      escaleras_h: { cat: "Escaleras", title: "Escaleras — Edificio H", desc: "Acceso entre plantas en el Edificio H." },
+      escaleras_c: { cat: "Escaleras", title: "Escaleras — Edificio C", desc: "Acceso entre plantas en el Edificio C." }
+    };
+
+    const catEl = document.getElementById("detail-category");
+    const titleEl = document.getElementById("detail-title");
+    const descEl = document.getElementById("detail-desc");
+    const btnShowAll = document.getElementById("btn-show-all");
+
+    const FULL_LIST_HTML = `
+      <ul style="margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px;">
+        <li><strong>C1</strong> - 2do de preparatoria</li>
+        <li><strong>C2</strong> - 1ro de preparatoria</li>
+        <li><strong>C3</strong> - 5to de primaria (Grupo 1)</li>
+        <li><strong>C4</strong> - 3ro de secundaria</li>
+        <li><strong>D1</strong> - 5to de primaria (Grupo 2)</li>
+        <li><strong>D2</strong> - 6to de primaria</li>
+        <li><strong>D3</strong> - 1ro de secundaria</li>
+        <li><strong>D4</strong> - 2do de secundaria</li>
+      </ul>
+      <p style="margin: 10px 0 0; font-size: 0.94rem;"><strong>Aplicadores:</strong> C5 · <strong>Acompañantes:</strong> H1 y H2</p>
+    `;
+
+    function renderAllList() {
+      document.querySelectorAll(".zone.selected").forEach((s) => s.classList.remove("selected"));
+      catEl.textContent = "Distribución general";
+      titleEl.textContent = "Asignación de salones";
+      descEl.innerHTML = FULL_LIST_HTML;
+    }
+
+    renderAllList();
+
+    btnShowAll.addEventListener("click", renderAllList);
+
+    document.querySelectorAll(".zone").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".zone.selected").forEach((s) => s.classList.remove("selected"));
+        el.classList.add("selected");
+        const key = el.getAttribute("data-key");
+        const info = ZONES[key];
+        if (!info) return;
+        catEl.textContent = info.cat;
+        titleEl.textContent = info.title;
+        descEl.innerHTML = `<p style="margin:0">${info.desc}</p>`;
+      });
+    });
+  </script>
+</body>
+</html>
