@@ -2,6 +2,7 @@
   const API_URL = "https://api.omiyuc.org/chat";
   const MAX_CHARS = 500;
   const CONTACT_EMAIL = "omiyuc2025@gmail.com";
+  const WELCOME_MESSAGE = "Hola, soy el asistente de ayuda de OMI Yucatán. ¿En qué te ayudo hoy?";
 
   if (document.getElementById("omi-chat-root")) return;
 
@@ -144,9 +145,7 @@
         <button id="omi-chat-close" type="button" aria-label="Cerrar chat">&times;</button>
       </div>
       <div id="omi-chat-messages">
-        <div class="omi-msg bot">
-          ¡Hola! Pregúntame sobre categorías OMI y OMIPS, Karel o C++, secciones del sitio o contacto oficial (${CONTACT_EMAIL}).
-        </div>
+        <div class="omi-msg bot"></div>
       </div>
       <form id="omi-chat-form">
         <input
@@ -170,11 +169,23 @@
   const input = document.getElementById("omi-chat-input");
   const sendBtn = document.getElementById("omi-chat-send");
   const messages = document.getElementById("omi-chat-messages");
+  const initialBotMsg = messages.querySelector(".omi-msg.bot");
+  if (initialBotMsg) {
+    initialBotMsg.textContent = WELCOME_MESSAGE;
+  }
+
+  function formatPlainReply(rawText) {
+    return String(rawText || "")
+      .replace(/\*\*/g, "")
+      .replace(/`/g, "")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$2")
+      .trim();
+  }
 
   function addMessage(text, sender) {
     const div = document.createElement("div");
     div.className = `omi-msg ${sender}`;
-    div.textContent = text;
+    div.textContent = sender === "bot" ? formatPlainReply(text) : text;
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
     return div;
@@ -211,15 +222,18 @@
       });
       const data = await resp.json();
       if (!resp.ok) {
-        thinkingMsg.textContent =
-          data.error || `No se pudo responder ahora. Escribe a ${CONTACT_EMAIL}.`;
+        thinkingMsg.textContent = formatPlainReply(
+          data.error || `No se pudo responder ahora. Escribe a ${CONTACT_EMAIL}.`
+        );
       } else {
-        thinkingMsg.textContent =
-          data.reply || `Sin respuesta disponible. Escribe a ${CONTACT_EMAIL}.`;
+        thinkingMsg.textContent = formatPlainReply(
+          data.reply || `Sin respuesta disponible. Escribe a ${CONTACT_EMAIL}.`
+        );
       }
     } catch (_err) {
-      thinkingMsg.textContent =
-        `Error de conexión con el servicio. Si persiste, contacta a ${CONTACT_EMAIL}.`;
+      thinkingMsg.textContent = formatPlainReply(
+        `Error de conexión con el servicio. Si persiste, contacta a ${CONTACT_EMAIL}.`
+      );
     } finally {
       input.disabled = false;
       sendBtn.disabled = false;
