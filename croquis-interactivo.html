@@ -119,11 +119,11 @@
         <div class="detail-desc" id="detail-desc"></div>
         <div id="list-link-box" style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f4f6f8; border: 1px solid var(--border);">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--ink); margin-bottom: 4px;">Lista de alumnos por nivel</div>
-          <a id="list-link-anchor" href="Documentos/" target="_blank" rel="noopener noreferrer" style="display: inline-block; font-size: 0.94rem; font-weight: 600; color: var(--accent); text-decoration: underline;">Ver lista de alumnos en omiyuc.org</a>
-          <p id="list-link-note" style="margin: 6px 0 0; font-size: 0.86rem; color: var(--muted);">Los PDFs se cargan en la carpeta Documentos del repositorio de omiyuc.org.</p>
+          <a id="list-link-anchor" href="Documentos/" target="_blank" rel="noopener noreferrer" style="display: inline-block; font-size: 0.94rem; font-weight: 600; color: var(--accent); text-decoration: underline;">Ver lista</a>
+          <p id="list-link-note" style="margin: 6px 0 0; font-size: 0.86rem; color: var(--muted);">Las listas se consultan en PDF por nivel. En primaria, los primeros 30 van a C3 y los demás a D1.</p>
         </div>
       </div>
-      <p class="note">Más información en omiyuc.org o al correo omiyuc2025@gmail.com.</p>
+      <p class="note">Más información en  o al correo omiyuc2025@gmail.com.</p>
     </aside>
 
     <section class="card map-wrap">
@@ -223,20 +223,20 @@
 
   <script>
     const ZONES = {
-      C1: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C1", desc: "Asignado a 2do de preparatoria.", listLabel: "Lista de 2do de preparatoria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
-      C2: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C2", desc: "Asignado a 1ro de preparatoria.", listLabel: "Lista de 1ro de preparatoria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
-      C3: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C3", desc: "Asignado a 5to de primaria — Grupo 1 (primeros 30 alumnos del listado de primaria). Los demás alumnos de primaria van al otro salón asignado.", listLabel: "Lista de 5to de primaria — Grupo 1 (primeros 30)", listHref: "Documentos/", listNote: "Primaria: primeros 30 alumnos en C3; los demás en el otro salón (D1). PDFs en omiyuc.org/Documentos/." },
-      C4: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C4", desc: "Asignado a 3ro de secundaria.", listLabel: "Lista de 3ro de secundaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
+      C1: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C1", desc: "Asignado a 2do de preparatoria.", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Consulta la lista en PDF correspondiente a 2do de preparatoria." },
+      C2: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C2", desc: "Asignado a 1ro de preparatoria.", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Consulta la lista en PDF correspondiente a 1ro de preparatoria." },
+      C3: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C3", desc: "Asignado a 5to de primaria — Grupo 1 (primeros 30 alumnos del listado de primaria). Los demás alumnos de primaria van al otro salón asignado.", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Primaria: los primeros 30 van al salón C3 y los demás al otro salón (D1). Se consulta en el PDF de primaria." },
+      C4: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C4", desc: "Asignado a 3ro de secundaria.", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Consulta la lista en PDF correspondiente a 3ro de secundaria." },
       C5: { cat: "Aplicadores — Edificio C (PB)", title: "Salón C5", desc: "Área designada para aplicadores." },
       C6: { cat: "Edificio C (PA)", title: "Salón C6", desc: "Salón en Planta Alta del Edificio C." },
       C7: { cat: "Edificio C (PA)", title: "Salón C7", desc: "Salón en Planta Alta del Edificio C." },
       C8: { cat: "Edificio C (PA)", title: "Salón C8", desc: "Salón en Planta Alta del Edificio C." },
       C9: { cat: "Edificio C (PA)", title: "Salón C9", desc: "Salón en Planta Alta del Edificio C." },
       C10: { cat: "Edificio C (PA)", title: "Salón C10", desc: "Salón en Planta Alta del Edificio C." },
-      D1: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D1", desc: "Asignado a 5to de primaria — Grupo 2 (alumnos de primaria posteriores a los primeros 30 de C3).", listLabel: "Lista de 5to de primaria — Grupo 2 (resto de primaria)", listHref: "Documentos/", listNote: "Los primeros 30 de primaria van a C3 y los demás a D1. PDFs en omiyuc.org/Documentos/." },
-      D2: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D2", desc: "Asignado a 6to de primaria.", listLabel: "Lista de 6to de primaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
-      D3: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D3", desc: "Asignado a 1ro de secundaria.", listLabel: "Lista de 1ro de secundaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
-      D4: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D4", desc: "Asignado a 2do de secundaria.", listLabel: "Lista de 2do de secundaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
+      D1: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D1", desc: "Asignado a 5to de primaria — Grupo 2 (alumnos de primaria posteriores a los primeros 30 de C3).", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Primaria: los primeros 30 van al salón C3 y los demás al otro salón (D1). Se consulta en el PDF de primaria." },
+      D2: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D2", desc: "Asignado a 6to de primaria.", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Consulta la lista en PDF correspondiente a 6to de primaria." },
+      D3: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D3", desc: "Asignado a 1ro de secundaria.", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Consulta la lista en PDF correspondiente a 1ro de secundaria." },
+      D4: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D4", desc: "Asignado a 2do de secundaria.", listLabel: "Ver lista", listHref: "Documentos/", listNote: "Consulta la lista en PDF correspondiente a 2do de secundaria." },
       edificio_d_pa: { cat: "Edificio D (PA)", title: "Edificio D — Planta Alta", desc: "Planta alta del Edificio D." },
       H1: { cat: "Acompañantes — Edificio H (PB)", title: "Salón H1", desc: "Área designada para acompañantes." },
       H2: { cat: "Acompañantes — Edificio H (PB)", title: "Salón H2", desc: "Área designada para acompañantes." },
@@ -292,8 +292,8 @@
       if (info && info.listHref) {
         listBoxEl.style.display = "block";
         listAnchorEl.href = info.listHref;
-        listAnchorEl.textContent = info.listLabel || "Ver lista de alumnos en omiyuc.org";
-        listNoteEl.textContent = info.listNote || "Los PDFs se cargan en omiyuc.org/Documentos/.";
+        listAnchorEl.textContent = info.listLabel || "Ver lista";
+        listNoteEl.textContent = info.listNote || "Las listas se consultan en PDF por nivel.";
       } else {
         listBoxEl.style.display = "none";
       }
@@ -305,9 +305,9 @@
       titleEl.textContent = "Asignación de salones";
       descEl.innerHTML = FULL_LIST_HTML;
       setListLink({
-        listLabel: "Ver listas de alumnos en omiyuc.org (Documentos)",
+        listLabel: "Ver lista",
         listHref: "Documentos/",
-        listNote: "Primaria: primeros 30 alumnos al salón C3 y los demás al otro salón (D1). Los PDFs se suben a Documentos/ en el repositorio de omiyuc.org."
+        listNote: "Las listas se abren en PDF por nivel. En primaria, los primeros 30 van al salón C3 y los demás al otro salón (D1)."
       });
     }
 
