@@ -14,7 +14,6 @@
       --border: #d8e0ea;
       --accent: #14294a;
     }
-    
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -120,7 +119,7 @@
         <div class="detail-desc" id="detail-desc"></div>
         <div id="list-link-box" style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f4f6f8; border: 1px solid var(--border);">
           <div style="font-size: 0.84rem; font-weight: 700; color: var(--ink); margin-bottom: 4px;">Lista de alumnos por nivel</div>
-          <a id="list-link-anchor" href="Documentos/Resultados/2026_2027/lista_faseEstatal_primaria.pdf" target="_blank" rel="noopener noreferrer" style="display: inline-block; font-size: 0.94rem; font-weight: 600; color: var(--accent); text-decoration: underline;">Ver lista</a>
+          <div id="list-link-anchor"></div>
           <p id="list-link-note" style="margin: 6px 0 0; font-size: 0.86rem; color: var(--muted);">Las listas se consultan en PDF por nivel. En primaria, los primeros 30 van a C3 y los demás a D1.</p>
         </div>
       </div>
@@ -292,9 +291,31 @@
     function setListLink(info) {
       if (info && info.listHref) {
         listBoxEl.style.display = "block";
-        listAnchorEl.href = info.listHref;
-        listAnchorEl.textContent = info.listLabel || "Ver lista";
+        listAnchorEl.innerHTML = "";
+        const a = document.createElement("a");
+        a.href = info.listHref;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.style.cssText = "display:inline-block;font-size:0.94rem;font-weight:600;color:var(--accent);text-decoration:underline;";
+        a.textContent = info.listLabel || "Ver lista";
+        listAnchorEl.appendChild(a);
         listNoteEl.textContent = info.listNote || "Las listas se consultan en PDF por nivel.";
+      } else if (info && Array.isArray(info.allLists)) {
+        listBoxEl.style.display = "block";
+        listAnchorEl.innerHTML = "";
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:2px;";
+        info.allLists.forEach((item) => {
+          const a = document.createElement("a");
+          a.href = item.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.style.cssText = "font-size:0.92rem;font-weight:600;color:var(--accent);text-decoration:underline;";
+          a.textContent = item.label;
+          wrap.appendChild(a);
+        });
+        listAnchorEl.appendChild(wrap);
+        listNoteEl.textContent = info.listNote || "En primaria, los primeros 30 van al salón C3 y los demás al otro salón (D1).";
       } else {
         listBoxEl.style.display = "none";
       }
@@ -306,9 +327,12 @@
       titleEl.textContent = "Asignación de salones";
       descEl.innerHTML = FULL_LIST_HTML;
       setListLink({
-        listLabel: "Ver lista",
-        listHref: "Documentos/Resultados/2026_2027/lista_faseEstatal_primaria.pdf",
-        listNote: "En primaria, los primeros 30 van al salón C3 y los demás al otro salón (D1). Los PDFs por nivel están en Documentos/Resultados/2026_2027/."
+        allLists: [
+          { label: "Ver lista Primaria", href: "Documentos/Resultados/2026_2027/lista_faseEstatal_primaria.pdf" },
+          { label: "Ver lista Secundaria", href: "Documentos/Resultados/2026_2027/lista_faseEstatal_secundaria.pdf" },
+          { label: "Ver lista Preparatoria", href: "Documentos/Resultados/2026_2027/lista_faseEstatal_preparatoria.pdf" }
+        ],
+        listNote: "En primaria, los primeros 30 van al salón C3 y los demás al otro salón (D1)."
       });
     }
 
