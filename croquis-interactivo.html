@@ -12,7 +12,7 @@
       --ink: #122645;
       --muted: #4b5d73;
       --border: #d8e0ea;
-      --accent: #0f5c3a;
+      --accent: #14294a;
     }
     * { box-sizing: border-box; }
     body {
@@ -37,7 +37,6 @@
       gap: 20px;
     }
     @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
-    @media (min-width: 921px) { body { zoom: 0.67; } }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -64,7 +63,7 @@
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 999px;
-      background: #e9f5ee;
+      background: #e8eef6;
       color: var(--accent);
       margin-bottom: 8px;
     }
@@ -114,16 +113,21 @@
       <div class="detail-box" id="detail-panel">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
           <div class="detail-badge" id="detail-category" style="margin-bottom: 0;">Aplicación del examen</div>
-          <button type="button" id="btn-show-all" style="border: 1px solid #0f5c3a; background: #fff; color: #0f5c3a; font-size: 0.86rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; cursor: pointer;">Ver toda la lista</button>
+          <button type="button" id="btn-show-all" style="border: 1px solid #14294a; background: #fff; color: #14294a; font-size: 0.86rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; cursor: pointer;">Ver toda la lista</button>
         </div>
         <h3 class="detail-title" id="detail-title">Distribución de salones</h3>
         <div class="detail-desc" id="detail-desc"></div>
+        <div id="list-link-box" style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #f4f6f8; border: 1px solid var(--border);">
+          <div style="font-size: 0.84rem; font-weight: 700; color: var(--ink); margin-bottom: 4px;">Lista de alumnos por nivel</div>
+          <a id="list-link-anchor" href="Documentos/" target="_blank" rel="noopener noreferrer" style="display: inline-block; font-size: 0.94rem; font-weight: 600; color: var(--accent); text-decoration: underline;">Ver lista de alumnos en omiyuc.org</a>
+          <p id="list-link-note" style="margin: 6px 0 0; font-size: 0.86rem; color: var(--muted);">Los PDFs se cargan en la carpeta Documentos del repositorio de omiyuc.org.</p>
+        </div>
       </div>
       <p class="note">Más información en omiyuc.org o al correo omiyuc2025@gmail.com.</p>
     </aside>
 
     <section class="card map-wrap">
-      <svg id="croquis-svg" viewBox="30 0 720 1265" style="max-width:520px;min-width:460px;margin:0 auto" role="img" aria-label="Croquis interactivo de la sede OMI Yucatán">
+      <svg id="croquis-svg" viewBox="30 0 720 1265" style="max-width:720px;margin:0 auto" role="img" aria-label="Croquis interactivo de la sede OMI Yucatán">
         <defs>
           <!-- Ícono baños blanco -->
           <g id="icon-wc">
@@ -219,20 +223,20 @@
 
   <script>
     const ZONES = {
-      C1: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C1", desc: "Asignado a 2do de preparatoria." },
-      C2: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C2", desc: "Asignado a 1ro de preparatoria." },
-      C3: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C3", desc: "Asignado a 5to de primaria — Grupo 1." },
-      C4: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C4", desc: "Asignado a 3ro de secundaria." },
+      C1: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C1", desc: "Asignado a 2do de preparatoria.", listLabel: "Lista de 2do de preparatoria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
+      C2: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C2", desc: "Asignado a 1ro de preparatoria.", listLabel: "Lista de 1ro de preparatoria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
+      C3: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C3", desc: "Asignado a 5to de primaria — Grupo 1 (primeros 30 alumnos del listado de primaria). Los demás alumnos de primaria van al otro salón asignado.", listLabel: "Lista de 5to de primaria — Grupo 1 (primeros 30)", listHref: "Documentos/", listNote: "Primaria: primeros 30 alumnos en C3; los demás en el otro salón (D1). PDFs en omiyuc.org/Documentos/." },
+      C4: { cat: "Aplicación del examen — Edificio C (PB)", title: "Salón C4", desc: "Asignado a 3ro de secundaria.", listLabel: "Lista de 3ro de secundaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
       C5: { cat: "Aplicadores — Edificio C (PB)", title: "Salón C5", desc: "Área designada para aplicadores." },
       C6: { cat: "Edificio C (PA)", title: "Salón C6", desc: "Salón en Planta Alta del Edificio C." },
       C7: { cat: "Edificio C (PA)", title: "Salón C7", desc: "Salón en Planta Alta del Edificio C." },
       C8: { cat: "Edificio C (PA)", title: "Salón C8", desc: "Salón en Planta Alta del Edificio C." },
       C9: { cat: "Edificio C (PA)", title: "Salón C9", desc: "Salón en Planta Alta del Edificio C." },
       C10: { cat: "Edificio C (PA)", title: "Salón C10", desc: "Salón en Planta Alta del Edificio C." },
-      D1: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D1", desc: "Asignado a 5to de primaria — Grupo 2." },
-      D2: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D2", desc: "Asignado a 6to de primaria." },
-      D3: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D3", desc: "Asignado a 1ro de secundaria." },
-      D4: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D4", desc: "Asignado a 2do de secundaria." },
+      D1: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D1", desc: "Asignado a 5to de primaria — Grupo 2 (alumnos de primaria posteriores a los primeros 30 de C3).", listLabel: "Lista de 5to de primaria — Grupo 2 (resto de primaria)", listHref: "Documentos/", listNote: "Los primeros 30 de primaria van a C3 y los demás a D1. PDFs en omiyuc.org/Documentos/." },
+      D2: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D2", desc: "Asignado a 6to de primaria.", listLabel: "Lista de 6to de primaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
+      D3: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D3", desc: "Asignado a 1ro de secundaria.", listLabel: "Lista de 1ro de secundaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
+      D4: { cat: "Aplicación del examen — Edificio D (PB)", title: "Salón D4", desc: "Asignado a 2do de secundaria.", listLabel: "Lista de 2do de secundaria (omiyuc.org)", listHref: "Documentos/", listNote: "Consulta los PDFs publicados en omiyuc.org/Documentos/." },
       edificio_d_pa: { cat: "Edificio D (PA)", title: "Edificio D — Planta Alta", desc: "Planta alta del Edificio D." },
       H1: { cat: "Acompañantes — Edificio H (PB)", title: "Salón H1", desc: "Área designada para acompañantes." },
       H2: { cat: "Acompañantes — Edificio H (PB)", title: "Salón H2", desc: "Área designada para acompañantes." },
@@ -266,13 +270,17 @@
     const descEl = document.getElementById("detail-desc");
     const btnShowAll = document.getElementById("btn-show-all");
 
+    const listBoxEl = document.getElementById("list-link-box");
+    const listAnchorEl = document.getElementById("list-link-anchor");
+    const listNoteEl = document.getElementById("list-link-note");
+
     const FULL_LIST_HTML = `
       <ul style="margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px;">
         <li><strong>C1</strong> - 2do de preparatoria</li>
         <li><strong>C2</strong> - 1ro de preparatoria</li>
-        <li><strong>C3</strong> - 5to de primaria (Grupo 1)</li>
+        <li><strong>C3</strong> - 5to de primaria (Grupo 1 · primeros 30)</li>
         <li><strong>C4</strong> - 3ro de secundaria</li>
-        <li><strong>D1</strong> - 5to de primaria (Grupo 2)</li>
+        <li><strong>D1</strong> - 5to de primaria (Grupo 2 · resto de primaria)</li>
         <li><strong>D2</strong> - 6to de primaria</li>
         <li><strong>D3</strong> - 1ro de secundaria</li>
         <li><strong>D4</strong> - 2do de secundaria</li>
@@ -280,11 +288,27 @@
       <p style="margin: 10px 0 0; font-size: 0.94rem;"><strong>Aplicadores:</strong> C5 · <strong>Acompañantes:</strong> H1 y H2</p>
     `;
 
+    function setListLink(info) {
+      if (info && info.listHref) {
+        listBoxEl.style.display = "block";
+        listAnchorEl.href = info.listHref;
+        listAnchorEl.textContent = info.listLabel || "Ver lista de alumnos en omiyuc.org";
+        listNoteEl.textContent = info.listNote || "Los PDFs se cargan en omiyuc.org/Documentos/.";
+      } else {
+        listBoxEl.style.display = "none";
+      }
+    }
+
     function renderAllList() {
       document.querySelectorAll(".zone.selected").forEach((s) => s.classList.remove("selected"));
       catEl.textContent = "Distribución general";
       titleEl.textContent = "Asignación de salones";
       descEl.innerHTML = FULL_LIST_HTML;
+      setListLink({
+        listLabel: "Ver listas de alumnos en omiyuc.org (Documentos)",
+        listHref: "Documentos/",
+        listNote: "Primaria: primeros 30 alumnos al salón C3 y los demás al otro salón (D1). Los PDFs se suben a Documentos/ en el repositorio de omiyuc.org."
+      });
     }
 
     renderAllList();
@@ -301,6 +325,7 @@
         catEl.textContent = info.cat;
         titleEl.textContent = info.title;
         descEl.innerHTML = `<p style="margin:0">${info.desc}</p>`;
+        setListLink(info);
       });
     });
   </script>
